@@ -1,0 +1,6 @@
+{
+  "name": "RIHAL TRAVEL",
+  "description": "رِحال للسياحة والسفر — شركة سياحة وسفر متكاملة لتنظيم الرحلات الداخلية والخارجية، برامج شهر العسل، العمرة، الرحلات البحرية، وحجوزات الطيران والفنادق.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
