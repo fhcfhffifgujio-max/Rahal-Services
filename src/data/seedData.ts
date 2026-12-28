@@ -582,6 +582,7 @@ export const INITIAL_TRIPS: Trip[] = [
 export const INITIAL_OFFERS: Offer[] = [
   {
     id: 'offer-honeymoon',
+    slug: 'honeymoon-curation',
     title: { ar: 'عرض شهر العسل المصمم خصيصاً', en: 'Bespoke Honeymoon Curation' },
     subtitle: { ar: 'المالديف · كابادوكيا · سواحل المتوسط', en: 'Maldives · Cappadocia · Mediterranean' },
     description: {
@@ -596,6 +597,7 @@ export const INITIAL_OFFERS: Offer[] = [
   },
   {
     id: 'offer-egypt-winter',
+    slug: 'winter-nile-escape',
     title: { ar: 'الموسم الشتوي في الأقصر وأسوان', en: 'Winter Nile Heritage Escape' },
     subtitle: { ar: 'السياحة الداخلية — مصر', en: 'Domestic Egypt' },
     description: {
@@ -610,6 +612,7 @@ export const INITIAL_OFFERS: Offer[] = [
   },
   {
     id: 'offer-europe-summer',
+    slug: 'summer-alpine-circuit',
     title: { ar: 'جولة الصيف الأوروبية الهادئة', en: 'Summer Alpine Lakes Circuit' },
     subtitle: { ar: 'النمسا وسويسرا', en: 'Austria & Switzerland' },
     description: {
@@ -627,106 +630,178 @@ export const INITIAL_OFFERS: Offer[] = [
 export const SERVICES_LIST: ServiceItem[] = [
   {
     id: 'srv-flights',
+    slug: 'flights',
     index: '01',
     title: { ar: 'حجز الطيران', en: 'Flight Reservations' },
     description: {
       ar: 'البحث عن أفضل خطوط السفر والمسارات المريحة مع مرونة التعديل ومقارنة الأسعار الفعلية وقت الحجز.',
       en: 'Thoughtful route planning, airline comparisons, and flexible ticket options quoted at live availability.',
     },
+    details: {
+      ar: 'نراجع لك خيارات الطيران المباشر أو الترانزيت المريح، وسياسات الأمتعة والتعديل والإلغاء لكل فئة سعرية قبل الإصدار، حتى تحصل على التذكرة الأنسب لمسارك وميزانيتك بوضوح تام.',
+      en: 'We compare direct and well-timed connecting flights, baggage allowances, and fare change rules before ticketing so you choose the route that best fits your schedule and budget.',
+    },
     highlights: {
       ar: ['رحلات داخلية ودولية', 'درجة سياحية ورجال أعمال', 'تعديلات ومساعدة بالمواعيد'],
       en: ['Domestic & international', 'Economy & business cabins', 'Schedule assistance'],
     },
+    steps: {
+      ar: ['إرسال المدن والتواريخ المقترحة وعدد المسافرين', 'مراجعة الخيارات والأسعار الفعلية وقت الطلب', 'اعتماد المسار وإصدار التذاكر بعد التأكيد'],
+      en: ['Share routes, preferred dates, and traveler count', 'Review live airline options and fare rules', 'Confirm your route prior to ticket issuance'],
+    },
   },
   {
     id: 'srv-hotels',
+    slug: 'hotels',
     index: '02',
     title: { ar: 'حجز الفنادق والمنتجعات', en: 'Hotel & Resort Stays' },
     description: {
       ar: 'اختيار دقيق للفنادق حسب الموقع الحقيقي، مستوى الراحة، وطبيعة الرحلة العائلية أو الفردية.',
       en: 'Carefully matched properties selected for location, quiet comfort, and family or couple needs.',
     },
+    details: {
+      ar: 'بدلاً من الاختيار العشوائي، نرشح لك فنادق ومنتجعات مختارة بناءً على قربها من المعالم أو البحر، تقييم الهدوء والنظافة، وسياسة الإقامة والإفطار أو الإلغاء المرن.',
+      en: 'Rather than overwhelming listings, we shortlist properties based on true location, room layouts, dining plans, and flexible cancellation options.',
+    },
     highlights: {
       ar: ['فنادق مدن ومنتجعات بحرية', 'فلل خاصة وشقق فندقية', 'خيارات إفطار وإقامة كاملة'],
       en: ['City hotels & beach resorts', 'Private villas & suites', 'Flexible meal plans'],
     },
+    steps: {
+      ar: ['تحديد الوجهة والميزانية التقديرية ونوع الغرف', 'ترشيح 2–3 خيارات فندقية واضحة للمقارنة', 'تثبيت الحجز وفق سياسة الإلغاء المتفق عليها'],
+      en: ['Define destination, room needs, and comfort tier', 'Compare 2–3 tailored property options', 'Confirm reservation under agreed terms'],
+    },
   },
   {
     id: 'srv-visa',
+    slug: 'visas',
     index: '03',
     title: { ar: 'المساعدة في استخراج التأشيرات', en: 'Visa Assistance' },
     description: {
       ar: 'تجهيز ومراجعة الأوراق المطلوبة وحجوزات المواعيد الإرشادية لتسهيل التقديم على تأشيرات السفر.',
       en: 'Document checklists, file reviews, and appointment guidance to streamline visa submissions.',
     },
+    details: {
+      ar: 'نساعدك في إعداد قائمة المستندات المطلوبة بدقة، ومراجعة نماذج الطلب، وتنظيم خطة الرحلة المبدئية. علماً بأن قرار قبول أو رفض التأشيرة يعود حصرياً للسفارة أو الجهة الرسمية المختصة.',
+      en: 'We prepare accurate document checklists, review forms, and organize supporting itineraries. Final visa decisions remain exclusively with the respective embassy or official authority.',
+    },
     highlights: {
       ar: ['مراجعة متطلبات شنغن وغيرها', 'تجهيز خطة الرحلة المبدئية', 'متابعة خطوات التقديم'],
       en: ['Schengen & global checklists', 'Preliminary itinerary preparation', 'Application follow-through'],
     },
+    steps: {
+      ar: ['تحديد الدولة وموعد السفر المستهدف', 'إرسال قائمة الأوراق المطلوبة ومراجعة ملفك', 'توجيهك لخطوات الموعد والتقديم الرسمي'],
+      en: ['Confirm destination country and target date', 'Review required paperwork checklist', 'Guide submission and appointment scheduling'],
+    },
   },
   {
     id: 'srv-private',
+    slug: 'private-tours',
     index: '04',
     title: { ar: 'تنظيم الرحلات الخاصة', en: 'Private Custom Tours' },
     description: {
       ar: 'تصميم جدول سفر فريد بالكامل بناءً على اهتماماتك: ثقافة، بحر، تسوق، أو استرخاء كامل.',
       en: 'Bespoke itineraries tailored around your interests — culture, coastline, gastronomy, or pure rest.',
     },
+    details: {
+      ar: 'مثالية للأسر والأفراد الذين يفضلون وتيرة سفر هادئة دون الالتزام بجدول مجموعة كبيرة. نبني لك برنامجاً يومياً واضحاً يشمل التوصيات والجولات الخاصة.',
+      en: 'Designed for travelers preferring unhurried schedules free from large tour buses — complete with curated daily pacing and private guiding.',
+    },
     highlights: {
       ar: ['مرونة كاملة بالتواريخ', 'أنشطة مختارة حسب الذوق', 'دعم تنسيق شخصي'],
       en: ['Flexible pacing & dates', 'Curated experiences', 'Dedicated coordination'],
     },
+    steps: {
+      ar: ['مشاركة اهتماماتك وأسلوب السفر المفضل', 'إعداد مسودة برنامج يومي قابلة للتعديل', 'تأكيد التفاصيل والانتقالات والأنشطة المختارة'],
+      en: ['Share interests and preferred travel rhythm', 'Receive an editable day-by-day draft', 'Finalize stays, drivers, and excursions'],
+    },
   },
   {
     id: 'srv-transfers',
+    slug: 'transfers',
     index: '05',
     title: { ar: 'استقبال وتوصيل المطارات', en: 'Airport Transfers' },
     description: {
       ar: 'تنسيق سيارات خاصة وسائقين موثوقين للانتقال السلس من المطار إلى الفندق أو الميناء دون انتظار.',
       en: 'Reliable private pickups connecting airports, hotels, rail stations, and cruise ports.',
     },
+    details: {
+      ar: 'سواء كنت تسافر بمفردك أو مع عائلة وأمتعة متعددة، ننسق لك مركبة مناسبة بانتظارك في المطار أو محطة القطار أو ميناء الرحلات البحرية.',
+      en: 'Whether arriving solo or with family luggage, we schedule appropriately sized private vehicles linking airports, stations, hotels, and ports.',
+    },
     highlights: {
       ar: ['سيارات عائلية وخاصة', 'استقبال بالاسم عند الطلب', 'مواعيد دقيقة'],
       en: ['Sedans & family vans', 'Meet-and-greet option', 'Timed coordination'],
     },
+    steps: {
+      ar: ['تزويدنا برقم الرحلة وعدد الركاب والأمتعة', 'تحديد نوع المركبة المناسبة ونقطة التوصيل', 'تأكيد تفاصيل الاستقبال وموعد الانتظار'],
+      en: ['Send flight details, passengers, and luggage', 'Select sedan, SUV, or family van', 'Receive clear pickup confirmation details'],
+    },
   },
   {
     id: 'srv-honeymoon',
+    slug: 'honeymoon',
     index: '06',
     title: { ar: 'برامج شهر العسل', en: 'Honeymoon Planning' },
     description: {
       ar: 'تنسيق وجهات هادئة وإقامات رومانسية مع الاهتمام بالتفاصيل التي تصنع بداية رحلة مميزة.',
       en: 'Romantic destinations and peaceful stays thoughtfully shaped for newlywed escapes.',
     },
+    details: {
+      ar: 'نختار لك المنتجعات الهادئة ذات الخصوصية العالية في المالديف، أوروبا، تركيا أو جزر المتوسط، مع طلب لمسات شهر العسل الخاصة من الفندق عند توفرها.',
+      en: 'We match newlyweds with serene resorts and boutique villas across the Maldives, Europe, Turkey, and Mediterranean coves — requesting special touches subject to resort availability.',
+    },
     highlights: {
       ar: ['المالديف، أوروبا، وتركيا', 'ترتيبات غرف خاصة عند التوفر', 'جلسات عشاء وإبحار'],
       en: ['Maldives, Europe & Turkey', 'Suite touches where available', 'Private dining options'],
     },
+    steps: {
+      ar: ['تحديد الطابع المفضل (بحر، طبيعة، أم مزيج)', 'اختيار الفندق والأنشطة الخاصة المناسبة', 'تنسيق كافة التفاصيل لتجربة مريحة دون توتر'],
+      en: ['Pick beach, alpine, or dual-destination style', 'Match villas and quiet experiences', 'Coordinate seamless arrival-to-departure flow'],
+    },
   },
   {
     id: 'srv-corporate',
+    slug: 'group-travel',
     index: '07',
     title: { ar: 'رحلات الشركات والمجموعات', en: 'Corporate & Group Travel' },
     description: {
       ar: 'تنظيم سفر الفرق والمؤتمرات والرحلات الجماعية بإدارة واضحة للميزانية والتنقلات.',
       en: 'Structured logistics for executive teams, retreats, and coordinated group departures.',
     },
+    details: {
+      ar: 'نخدم المجموعات العائلية الكبيرة والشركات بتوفير حجوزات جماعية للفنادق وحافلات حديثة وتنسيق جدول واضح لكل مشارك.',
+      en: 'Coordinated room blocks, private coach logistics, meeting spaces, and clear manifests for corporate teams and extended families.',
+    },
     highlights: {
       ar: ['إدارة قوائم المسافرين', 'فنادق وقاعات اجتماعات', 'حافلات وتنقلات جماعية'],
       en: ['Passenger manifest care', 'Group stays & meeting spaces', 'Private coach logistics'],
     },
+    steps: {
+      ar: ['استلام عدد المشاركين وتواريخ الفعالية أو الرحلة', 'تجهيز عرض سعر جماعي مفصل بالخيارات', 'متابعة التنفيذ وتأكيد الجداول الزمنية'],
+      en: ['Share headcount, dates, and objectives', 'Prepare a structured group quotation', 'Manage execution and on-ground schedules'],
+    },
   },
   {
     id: 'srv-guides',
+    slug: 'tour-guides',
     index: '08',
     title: { ar: 'خدمات الإرشاد السياحي', en: 'Tour Guiding Services' },
     description: {
       ar: 'تنسيق مرشدين متخصصين باللغة العربية أو الإنجليزية لإثراء الجولات الثقافية والأثرية.',
       en: 'Arranging Arabic- or English-speaking local guides for richer cultural and historical tours.',
     },
+    details: {
+      ar: 'اكتشف القصة الحقيقية وراء كل معلم أثري أو مدينة تاريخية برفقة مرشدين ذوي خبرة ومعرفة عميقة بالتراث والثقافة المحلية.',
+      en: 'Explore the deeper history of Egypt’s monuments and international capitals with knowledgeable Arabic- or English-speaking local guides.',
+    },
     highlights: {
       ar: ['جولات أثرية في مصر', 'مرافقة ثقافية بالخارج', 'لغة عربية وإنجليزية'],
       en: ['Egypt heritage specialists', 'International city guides', 'Arabic & English options'],
+    },
+    steps: {
+      ar: ['تحديد المدينة والمعالم واللغة المطلوبة', 'اختيار جدول الجولات المناسبة لوقتكم', 'تأكيد موعد الالتقاء ونقطة البداية'],
+      en: ['Choose city, sites, and preferred language', 'Align tour pacing with your daily schedule', 'Confirm meeting point and timing'],
     },
   },
 ];

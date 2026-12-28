@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Download,
   Edit3,
+  Mail,
   MessageCircle,
   Plus,
   RotateCcw,
@@ -17,6 +19,7 @@ import { buildWhatsappUrl } from '../hooks/useRihalStore';
 import type {
   BookingRequest,
   BookingStatus,
+  ContactMessage,
   ContactSettings,
   HomepageContent,
   Language,
@@ -26,13 +29,14 @@ import type {
 } from '../types/travel';
 import { SafeImage } from './SafeImage';
 
-type AdminTab = 'overview' | 'trips' | 'bookings' | 'clients' | 'offers' | 'contact' | 'homepage';
+type AdminTab = 'overview' | 'trips' | 'bookings' | 'messages' | 'clients' | 'offers' | 'contact' | 'homepage';
 
 interface AdminDashboardProps {
   language: Language;
   trips: Trip[];
   offers: Offer[];
   bookings: BookingRequest[];
+  messages: ContactMessage[];
   accountsCount: number;
   contact: ContactSettings;
   homepage: HomepageContent;
@@ -42,6 +46,8 @@ interface AdminDashboardProps {
   onDeleteTrip: (id: string) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus, note?: string) => void;
   onDeleteBooking: (id: string) => void;
+  onMarkMessageRead: (id: string, read: boolean) => void;
+  onDeleteMessage: (id: string) => void;
   onUpsertOffer: (offer: Offer) => void;
   onDeleteOffer: (id: string) => void;
   onUpdateContact: (contact: ContactSettings) => void;
@@ -94,6 +100,7 @@ export function AdminDashboard({
   trips,
   offers,
   bookings,
+  messages,
   accountsCount,
   contact,
   homepage,
@@ -103,6 +110,8 @@ export function AdminDashboard({
   onDeleteTrip,
   onUpdateBookingStatus,
   onDeleteBooking,
+  onMarkMessageRead,
+  onDeleteMessage,
   onUpsertOffer,
   onDeleteOffer,
   onUpdateContact,
@@ -155,8 +164,10 @@ export function AdminDashboard({
     return Array.from(map.values());
   }, [bookings]);
 
+  const unreadMessagesCount = useMemo(() => messages.filter((m) => !m.read).length, [messages]);
+
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify({ trips, offers, bookings, contact, homepage }, null, 2)], {
+    const blob = new Blob([JSON.stringify({ trips, offers, bookings, messages, contact, homepage }, null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
@@ -167,10 +178,11 @@ export function AdminDashboard({
     URL.revokeObjectURL(url);
   };
 
-  const tabs: Array<{ key: AdminTab; ar: string; en: string }> = [
+  const tabs: Array<{ key: AdminTab; ar: string; en: string; count?: number }> = [
     { key: 'overview', ar: 'نظرة عامة', en: 'Overview' },
     { key: 'trips', ar: 'الرحلات والوجهات', en: 'Trips & Destinations' },
     { key: 'bookings', ar: 'طلبات الحجز', en: 'Booking Inquiries' },
+    { key: 'messages', ar: 'رسائل التواصل', en: 'Messages', count: unreadMessagesCount || undefined },
     { key: 'clients', ar: 'العملاء', en: 'Clients' },
     { key: 'offers', ar: 'العروض', en: 'Offers' },
     { key: 'contact', ar: 'بيانات التواصل', en: 'Contact Details' },
@@ -278,11 +290,14 @@ export function AdminDashboard({
                   key={item.key}
                   type="button"
                   onClick={() => setTab(item.key)}
-                  className={`text-start px-3.5 py-2.5 text-sm font-medium rounded-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`flex items-center justify-between gap-2 text-start px-3.5 py-2.5 text-sm font-medium rounded-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active ? 'bg-[#0B1B2B] text-white' : 'text-[#1C252E] hover:bg-[#F1EFEA]'
                   }`}
                 >
-                  {language === 'ar' ? item.ar : item.en}
+                  <span>{language === 'ar' ? item.ar : item.en}</span>
+                  {item.count ? (
+                    <span className="font-mono text-[11px] tabular-nums opacity-90">({item.count})</span>
+                  ) : null}
                 </button>
               );
             })}
@@ -293,7 +308,7 @@ export function AdminDashboard({
             {/* Overview */}
             {tab === 'overview' && (
               <div className="space-y-8">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                   <div className="p-4 bg-[#F8F7F4] border border-[#E5E1D8] rounded-sm">
                     <p className="text-xs text-[#5A6570]">{language === 'ar' ? 'إجمالي البرامج' : 'Total Trips'}</p>
                     <p className="text-2xl font-semibold text-[#0B1B2B] tabular-nums mt-1">{trips.length}</p>
@@ -301,6 +316,10 @@ export function AdminDashboard({
                   <div className="p-4 bg-[#F8F7F4] border border-[#E5E1D8] rounded-sm">
                     <p className="text-xs text-[#5A6570]">{language === 'ar' ? 'طلبات الحجز' : 'Inquiries'}</p>
                     <p className="text-2xl font-semibold text-[#0B1B2B] tabular-nums mt-1">{bookings.length}</p>
+                  </div>
+                  <div className="p-4 bg-[#F8F7F4] border border-[#E5E1D8] rounded-sm">
+                    <p className="text-xs text-[#5A6570]">{language === 'ar' ? 'رسائل غير مقروءة' : 'Unread Messages'}</p>
+                    <p className="text-2xl font-semibold text-[#0F5257] tabular-nums mt-1">{unreadMessagesCount}</p>
                   </div>
                   <div className="p-4 bg-[#F8F7F4] border border-[#E5E1D8] rounded-sm">
                     <p className="text-xs text-[#5A6570]">{language === 'ar' ? 'العملاء المسجلون' : 'Clients'}</p>
@@ -627,6 +646,119 @@ export function AdminDashboard({
                         {bk.notes && <p className="text-xs text-[#5A6570]">{bk.notes}</p>}
                       </div>
                     ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Contact Messages */}
+            {tab === 'messages' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-[#0B1B2B]">
+                    {language === 'ar' ? 'رسائل نموذج التواصل' : 'Contact Messages'}
+                  </h2>
+                  <span className="text-xs text-[#5A6570] font-mono tabular-nums">
+                    {language === 'ar'
+                      ? `${messages.length} رسالة · ${unreadMessagesCount} غير مقروءة`
+                      : `${messages.length} total · ${unreadMessagesCount} unread`}
+                  </span>
+                </div>
+
+                {messages.length === 0 ? (
+                  <p className="text-sm text-[#5A6570] py-8 text-center border-y border-[#E5E1D8]">
+                    {language === 'ar'
+                      ? 'لا توجد رسائل واردة بعد. أي رسالة تُرسل عبر صفحة /contact ستظهر هنا.'
+                      : 'No contact messages yet. Messages submitted from /contact appear here.'}
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {messages.map((msg) => {
+                      const replyWa = buildWhatsappUrl(
+                        msg.phone,
+                        language === 'ar'
+                          ? `مرحباً ${msg.name}، نتواصل معك من رِحال للسياحة بخصوص رسالتك: ${msg.subject}`
+                          : `Hello ${msg.name}, following up from RIHAL TRAVEL regarding: ${msg.subject}`
+                      );
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`p-4 sm:p-5 border rounded-sm space-y-3 ${
+                            msg.read
+                              ? 'bg-white border-[#E5E1D8]'
+                              : 'bg-[#F8F7F4] border-[#B38A4C]'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="space-y-1 min-w-0">
+                              <p className="text-xs font-mono text-[#946F38] tabular-nums">
+                                {new Date(msg.createdAt).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-US')}
+                                {!msg.read ? (language === 'ar' ? ' · جديدة' : ' · Unread') : ''}
+                              </p>
+                              <h3 className="text-base font-semibold text-[#0B1B2B]">{msg.subject}</h3>
+                              <p className="text-xs text-[#5A6570]">
+                                <span className="font-medium text-[#1C252E]">{msg.name}</span>
+                                {' · '}
+                                <span dir="ltr">
+                                  {msg.email}
+                                  {msg.phone ? ` · ${msg.phone}` : ''}
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onMarkMessageRead(msg.id, !msg.read)}
+                                className="px-3 py-1.5 text-xs font-medium bg-white border border-[#E5E1D8] hover:border-[#0B1B2B] rounded-sm inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0F5257]" />
+                                <span>
+                                  {msg.read
+                                    ? language === 'ar'
+                                      ? 'تحديد كغير مقروءة'
+                                      : 'Mark unread'
+                                    : language === 'ar'
+                                    ? 'تحديد كمقروءة'
+                                    : 'Mark read'}
+                                </span>
+                              </button>
+                              {msg.email && (
+                                <a
+                                  href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject}`)}`}
+                                  className="p-2 bg-white border border-[#E5E1D8] hover:border-[#0B1B2B] text-[#0B1B2B] rounded-sm"
+                                  aria-label={language === 'ar' ? 'الرد عبر البريد الإلكتروني' : 'Reply via email'}
+                                >
+                                  <Mail className="w-4 h-4" />
+                                </a>
+                              )}
+                              {replyWa && (
+                                <a
+                                  href={replyWa}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="p-2 bg-[#0F5257] text-white rounded-sm"
+                                  aria-label={language === 'ar' ? 'الرد عبر واتساب' : 'Reply via WhatsApp'}
+                                >
+                                  <MessageCircle className="w-4 h-4" />
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => onDeleteMessage(msg.id)}
+                                className="p-2 bg-white border border-[#E5E1D8] hover:border-[#8C2D19] text-[#8C2D19] rounded-sm cursor-pointer"
+                                aria-label={language === 'ar' ? 'حذف الرسالة' : 'Delete message'}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-sm leading-relaxed text-[#1C252E] whitespace-pre-line border-t border-[#E5E1D8] pt-3">
+                            {msg.message}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>

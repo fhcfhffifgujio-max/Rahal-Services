@@ -9,6 +9,7 @@ import {
 import type {
   BookingRequest,
   BookingStatus,
+  ContactMessage,
   ContactSettings,
   HomepageContent,
   Language,
@@ -26,6 +27,7 @@ const DEFAULT_STATE: RihalStoreState = {
   trips: INITIAL_TRIPS,
   offers: INITIAL_OFFERS,
   bookings: [],
+  messages: [],
   accounts: [],
   activeUserId: null,
   contact: INITIAL_CONTACT,
@@ -68,6 +70,7 @@ function loadInitialState(): RihalStoreState {
       trips: Array.isArray(parsed.trips) && parsed.trips.length > 0 ? parsed.trips : INITIAL_TRIPS,
       offers: Array.isArray(parsed.offers) ? parsed.offers : INITIAL_OFFERS,
       bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : [],
       activeUserId: typeof parsed.activeUserId === 'string' ? parsed.activeUserId : null,
       contact: sanitizeContact(parsed.contact),
@@ -377,6 +380,39 @@ export function useRihalStore() {
     setState((prev) => ({ ...prev, homepage }));
   }, []);
 
+  const addContactMessage = useCallback(
+    (payload: Omit<ContactMessage, 'id' | 'createdAt' | 'read'>): ContactMessage => {
+      const msg: ContactMessage = {
+        ...payload,
+        name: payload.name.trim(),
+        email: payload.email.trim(),
+        phone: payload.phone.trim(),
+        subject: payload.subject.trim(),
+        message: payload.message.trim(),
+        id: `msg-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+      setState((prev) => ({ ...prev, messages: [msg, ...prev.messages] }));
+      return msg;
+    },
+    []
+  );
+
+  const markMessageRead = useCallback((id: string, read: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      messages: prev.messages.map((m) => (m.id === id ? { ...m, read } : m)),
+    }));
+  }, []);
+
+  const deleteContactMessage = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      messages: prev.messages.filter((m) => m.id !== id),
+    }));
+  }, []);
+
   const resetAllDemoData = useCallback(() => {
     setState((prev) => ({
       ...DEFAULT_STATE,
@@ -401,6 +437,9 @@ export function useRihalStore() {
     addBooking,
     updateBookingStatus,
     deleteBooking,
+    addContactMessage,
+    markMessageRead,
+    deleteContactMessage,
     upsertTrip,
     deleteTrip,
     upsertOffer,

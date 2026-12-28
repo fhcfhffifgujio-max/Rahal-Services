@@ -1,291 +1,260 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
-import { AuthView } from './components/AuthView';
-import { BookingModal } from './components/BookingModal';
-import { FloatingWhatsApp } from './components/FloatingWhatsApp';
-import { Footer } from './components/Footer';
-import { Header, type AppView } from './components/Header';
-import { HomeView } from './components/HomeView';
-import { LegalView } from './components/LegalView';
-import { ProfileView } from './components/ProfileView';
-import { TripDetailView } from './components/TripDetailView';
-import { useRihalStore } from './hooks/useRihalStore';
-import type { Trip } from './types/travel';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CheckCircle2 } from 'lucide-react';
+import { AgencyFooter } from './components/agency/AgencyFooter';
+import { AgencyHeader } from './components/agency/AgencyHeader';
+import { AdminDashboardModal } from './components/agency/AdminDashboardModal';
+import { AdminLoginModal } from './components/agency/AdminLoginModal';
+import { CartDrawer } from './components/agency/CartDrawer';
+import { CustomTripSection } from './components/agency/CustomTripSection';
+import { FaqSection } from './components/agency/FaqSection';
+import { FloatingWhatsAppButton } from './components/agency/FloatingWhatsAppButton';
+import { HeroSection } from './components/agency/HeroSection';
+import { TestimonialsSection } from './components/agency/TestimonialsSection';
+import { TourDetailsModal } from './components/agency/TourDetailsModal';
+import { ToursSection } from './components/agency/ToursSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { useSiteStore } from './hooks/useSiteStore';
+import type { BudgetFilter, PriceSort, TourCategory, TourPackage } from './types/site';
+import { getText } from './utils/safeHelpers';
 
-const AdminDashboard = lazy(() =>
-  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
-);
-
-export default function App() {
+function AgencyApp() {
   const {
     state,
-    currentUser,
-    currentUserBookings,
-    faqs,
+    isAdmin,
+    cartDetails,
     toggleLanguage,
-    registerAccount,
-    loginAccount,
-    logoutAccount,
-    updateCurrentUserProfile,
-    resetLocalPassword,
-    addBooking,
-    updateBookingStatus,
-    deleteBooking,
-    upsertTrip,
-    deleteTrip,
-    upsertOffer,
-    deleteOffer,
-    updateContact,
-    updateHomepage,
-    resetAllDemoData,
-  } = useRihalStore();
+    addToCart,
+    updateCartTravelers,
+    removeFromCart,
+    clearCart,
+    loginAdmin,
+    logoutAdmin,
+    upsertTour,
+    updateTourPrice,
+    deleteTour,
+    updateSettings,
+    exportBackupPayload,
+    importBackupJson,
+    resetToDefaults,
+  } = useSiteStore();
 
-  const [activeView, setActiveView] = useState<AppView>('home');
-  const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'contact'>('overview');
-  const [selectedTripSlug, setSelectedTripSlug] = useState<string | null>(null);
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingTrip, setBookingTrip] = useState<Trip | undefined>(undefined);
-  const [bookingTravelers, setBookingTravelers] = useState<number>(2);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [category, setCategory] = useState<TourCategory | 'all'>('all');
+  const [countryFilter, setCountryFilter] = useState('all');
+  const [budget, setBudget] = useState<BudgetFilter>('all');
+  const [sortBy, setSortBy] = useState<PriceSort>('featured');
 
-  const selectedTrip = selectedTripSlug
-    ? state.trips.find((tr) => tr.slug === selectedTripSlug) ?? null
-    : null;
+  const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [dashboardOpen, setDashboardOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  // Sync RTL/LTR direction and document language
   useEffect(() => {
-    document.documentElement.lang = state.language;
-    document.documentElement.dir = state.language === 'ar' ? 'rtl' : 'ltr';
-  }, [state.language]);
-
-  // Dynamic SEO title & meta description per view and trip
-  useEffect(() => {
-    let title =
-      state.language === 'ar'
-        ? 'RIHAL TRAVEL | رِحال للسياحة والسفر'
-        : 'RIHAL TRAVEL — Luxury Tours & Travel Concierge';
-    let desc =
-      state.language === 'ar'
-        ? 'اكتشف العالم مع رِحال للسياحة والسفر: رحلات داخلية في مصر وخارجية إلى أوروبا، تركيا، المالديف، الخليج وآسيا، شهر العسل، العمرة، وحجوزات الطيران والفنادق.'
-        : 'Discover tailored domestic Egypt and international travel programs, honeymoon escapes, cruises, Umrah arrangements, flights, and hotel reservations.';
-
-    if (activeView === 'trip' && selectedTrip) {
-      title = `${selectedTrip.title[state.language]} | RIHAL TRAVEL`;
-      desc = selectedTrip.summary[state.language];
-    } else if (activeView === 'admin') {
-      title = state.language === 'ar' ? 'لوحة الإدارة | RIHAL TRAVEL' : 'Admin Console | RIHAL TRAVEL';
-    } else if (activeView === 'auth') {
-      title = state.language === 'ar' ? 'تسجيل الدخول | RIHAL TRAVEL' : 'Sign In | RIHAL TRAVEL';
-    } else if (activeView === 'profile') {
-      title = state.language === 'ar' ? 'حسابي وحجوزاتي | RIHAL TRAVEL' : 'My Profile | RIHAL TRAVEL';
-    } else if (activeView === 'privacy') {
-      title = state.language === 'ar' ? 'سياسة الخصوصية | RIHAL TRAVEL' : 'Privacy Policy | RIHAL TRAVEL';
-    } else if (activeView === 'terms') {
-      title = state.language === 'ar' ? 'الشروط والأحكام | RIHAL TRAVEL' : 'Terms & Conditions | RIHAL TRAVEL';
-    }
-
-    document.title = title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', desc);
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute('content', title);
-  }, [activeView, selectedTrip, state.language]);
-
-  // Hash-based routing support
-  useEffect(() => {
-    const syncFromHash = () => {
-      const hash = window.location.hash;
-      if (hash === '#admin') {
-        setActiveView('admin');
-        setSelectedTripSlug(null);
-      } else if (hash === '#auth') {
-        setActiveView('auth');
-        setSelectedTripSlug(null);
-      } else if (hash === '#profile') {
-        setActiveView(currentUser ? 'profile' : 'auth');
-        setSelectedTripSlug(null);
-      } else if (hash === '#privacy') {
-        setActiveView('privacy');
-        setSelectedTripSlug(null);
-      } else if (hash === '#terms') {
-        setActiveView('terms');
-        setSelectedTripSlug(null);
-      } else if (hash.startsWith('#trip/')) {
-        const slug = hash.slice('#trip/'.length);
-        setSelectedTripSlug(slug);
-        setActiveView('trip');
-      } else {
-        setActiveView('home');
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
       }
     };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
-  }, [currentUser]);
+  }, []);
 
-  const navigateHome = (sectionId?: string) => {
-    setActiveView('home');
-    setSelectedTripSlug(null);
-    window.history.replaceState(null, '', sectionId ? `#${sectionId}` : '#home');
-    if (sectionId) {
-      window.setTimeout(() => {
-        const target = document.getElementById(sectionId);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  // Keep selectedTour synchronized if edited in Admin Dashboard
+  const activeTour = selectedTour
+    ? state.tours.find((t) => t.id === selectedTour.id) ?? null
+    : null;
+
+  const handleScrollToTours = () => {
+    if (typeof document === 'undefined') return;
+    const section = document.getElementById('tours');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  const navigateTo = (view: AppView, hash: string) => {
-    setActiveView(view);
-    setSelectedTripSlug(null);
-    window.history.pushState(null, '', hash);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setCategory('all');
+    setCountryFilter('all');
+    setBudget('all');
+    setSortBy('featured');
   };
 
-  const handleSelectTrip = (trip: Trip) => {
-    setSelectedTripSlug(trip.slug);
-    setActiveView('trip');
-    window.history.pushState(null, '', `#trip/${trip.slug}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleAddToCart = (tour: TourPackage, travelers = 1) => {
+    addToCart(tour.id, travelers);
+    const title = getText(tour.title, state.language);
+    showToast(
+      state.language === 'ar'
+        ? `تمت إضافة «${title}» إلى السلة`
+        : `Added "${title}" to cart`
+    );
   };
 
-  const handleOpenAdmin = (initialTab: 'overview' | 'contact' = 'overview') => {
-    setAdminInitialTab(initialTab);
-    navigateTo('admin', '#admin');
+  const handleOpenAdmin = () => {
+    if (isAdmin) {
+      setDashboardOpen(true);
+    } else {
+      setLoginOpen(true);
+    }
   };
 
-  const handleOpenBooking = (trip?: Trip, travelersCount?: number) => {
-    setBookingTrip(trip);
-    setBookingTravelers(travelersCount ?? 2);
-    setBookingOpen(true);
+  const handleAdminLogin = (identifier: string, password: string): boolean => {
+    const ok = loginAdmin(identifier, password);
+    if (ok) {
+      setLoginOpen(false);
+      setDashboardOpen(true);
+      showToast(
+        state.language === 'ar'
+          ? 'تم تسجيل الدخول إلى لوحة الإدارة بنجاح'
+          : 'Signed in to Admin Dashboard'
+      );
+    }
+    return ok;
+  };
+
+  const handleAdminLogout = () => {
+    logoutAdmin();
+    setDashboardOpen(false);
+    showToast(
+      state.language === 'ar' ? 'تم تسجيل الخروج من لوحة الإدارة' : 'Signed out of Admin Dashboard'
+    );
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#1C252E]">
-      <Header
+      <AgencyHeader
         language={state.language}
-        activeView={activeView}
-        contact={state.contact}
-        currentUser={currentUser}
-        onNavigateHome={navigateHome}
-        onOpenAdmin={() => handleOpenAdmin('overview')}
-        onOpenAuth={() => navigateTo('auth', '#auth')}
-        onOpenProfile={() => navigateTo(currentUser ? 'profile' : 'auth', currentUser ? '#profile' : '#auth')}
-        onOpenBooking={() => handleOpenBooking(selectedTrip ?? undefined)}
+        settings={state.settings}
+        cartCount={cartDetails.count}
+        isAdmin={isAdmin}
         onToggleLanguage={toggleLanguage}
+        onOpenCart={() => setCartOpen(true)}
+        onOpenAdmin={handleOpenAdmin}
+        onLogoutAdmin={handleAdminLogout}
       />
 
-      <div className="flex-1">
-        {activeView === 'trip' && selectedTrip ? (
-          <TripDetailView
-            language={state.language}
-            trip={selectedTrip}
-            allTrips={state.trips}
-            contact={state.contact}
-            onBack={() => navigateHome('destinations')}
-            onSelectTrip={handleSelectTrip}
-            onOpenBooking={(trip) => handleOpenBooking(trip)}
-          />
-        ) : activeView === 'auth' ? (
-          <AuthView
-            language={state.language}
-            onBack={() => navigateHome()}
-            onSuccess={() => navigateTo('profile', '#profile')}
-            onRegister={registerAccount}
-            onLogin={loginAccount}
-            onResetPassword={resetLocalPassword}
-          />
-        ) : activeView === 'profile' && currentUser ? (
-          <ProfileView
-            language={state.language}
-            user={currentUser}
-            bookings={currentUserBookings}
-            contact={state.contact}
-            onBack={() => navigateHome()}
-            onLogout={() => {
-              logoutAccount();
-              navigateHome();
-            }}
-            onUpdateProfile={updateCurrentUserProfile}
-            onOpenBooking={() => handleOpenBooking()}
-          />
-        ) : activeView === 'privacy' ? (
-          <LegalView type="privacy" language={state.language} onBack={() => navigateHome()} />
-        ) : activeView === 'terms' ? (
-          <LegalView type="terms" language={state.language} onBack={() => navigateHome()} />
-        ) : activeView === 'admin' ? (
-          <Suspense
-            fallback={
-              <div className="max-w-7xl mx-auto px-4 py-20 text-center text-sm text-[#5A6570]">
-                {state.language === 'ar' ? 'جاري تحميل لوحة الإدارة...' : 'Loading admin console...'}
-              </div>
-            }
-          >
-            <AdminDashboard
-              key={adminInitialTab}
-              language={state.language}
-              trips={state.trips}
-              offers={state.offers}
-              bookings={state.bookings}
-              accountsCount={state.accounts.length}
-              contact={state.contact}
-              homepage={state.homepage}
-              initialTab={adminInitialTab}
-              onBack={() => navigateHome()}
-              onUpsertTrip={upsertTrip}
-              onDeleteTrip={deleteTrip}
-              onUpdateBookingStatus={updateBookingStatus}
-              onDeleteBooking={deleteBooking}
-              onUpsertOffer={upsertOffer}
-              onDeleteOffer={deleteOffer}
-              onUpdateContact={updateContact}
-              onUpdateHomepage={updateHomepage}
-              onResetAll={resetAllDemoData}
-              onToggleLanguage={toggleLanguage}
-            />
-          </Suspense>
-        ) : (
-          <HomeView
-            language={state.language}
-            trips={state.trips}
-            offers={state.offers}
-            faqs={faqs}
-            contact={state.contact}
-            homepage={state.homepage}
-            onSelectTrip={handleSelectTrip}
-            onOpenBooking={handleOpenBooking}
-          />
-        )}
-      </div>
+      <main className="flex-1">
+        <HeroSection
+          language={state.language}
+          settings={state.settings}
+          searchQuery={searchQuery}
+          category={category}
+          budget={budget}
+          onSearchChange={setSearchQuery}
+          onCategoryChange={setCategory}
+          onBudgetChange={setBudget}
+          onSubmitSearch={handleScrollToTours}
+        />
 
-      <Footer
+        <ToursSection
+          language={state.language}
+          settings={state.settings}
+          tours={state.tours}
+          searchQuery={searchQuery}
+          category={category}
+          countryFilter={countryFilter}
+          budget={budget}
+          sortBy={sortBy}
+          onSearchChange={setSearchQuery}
+          onCategoryChange={setCategory}
+          onCountryChange={setCountryFilter}
+          onBudgetChange={setBudget}
+          onSortChange={setSortBy}
+          onResetFilters={handleResetFilters}
+          onViewDetails={(tour) => setSelectedTour(tour)}
+          onAddToCart={(tour) => handleAddToCart(tour, 1)}
+        />
+
+        <CustomTripSection language={state.language} settings={state.settings} />
+
+        <TestimonialsSection language={state.language} testimonials={state.testimonials} />
+
+        <FaqSection language={state.language} faqs={state.faqs} />
+      </main>
+
+      <AgencyFooter
         language={state.language}
-        contact={state.contact}
-        onNavigateHome={navigateHome}
-        onOpenAdmin={() => handleOpenAdmin('overview')}
-        onOpenPrivacy={() => navigateTo('privacy', '#privacy')}
-        onOpenTerms={() => navigateTo('terms', '#terms')}
-        onToggleLanguage={toggleLanguage}
+        settings={state.settings}
+        onOpenAdmin={handleOpenAdmin}
       />
 
-      <FloatingWhatsApp
+      <FloatingWhatsAppButton language={state.language} settings={state.settings} />
+
+      <TourDetailsModal
+        tour={activeTour}
         language={state.language}
-        contact={state.contact}
-        onOpenBooking={() => handleOpenBooking()}
-        onOpenAdminContact={() => handleOpenAdmin('contact')}
+        settings={state.settings}
+        onClose={() => setSelectedTour(null)}
+        onAddToCart={handleAddToCart}
       />
 
-      <BookingModal
-        open={bookingOpen}
+      <CartDrawer
+        open={cartOpen}
         language={state.language}
-        trips={state.trips}
-        contact={state.contact}
-        currentUser={currentUser}
-        preselectedTrip={bookingTrip}
-        defaultTravelers={bookingTravelers}
-        onClose={() => setBookingOpen(false)}
-        onSubmitBooking={addBooking}
+        settings={state.settings}
+        items={cartDetails.items}
+        total={cartDetails.total}
+        onClose={() => setCartOpen(false)}
+        onUpdateTravelers={updateCartTravelers}
+        onRemoveItem={removeFromCart}
+        onClearCart={clearCart}
       />
+
+      <AdminLoginModal
+        open={loginOpen}
+        language={state.language}
+        onClose={() => setLoginOpen(false)}
+        onLogin={handleAdminLogin}
+      />
+
+      {isAdmin && (
+        <AdminDashboardModal
+          open={dashboardOpen}
+          language={state.language}
+          settings={state.settings}
+          tours={state.tours}
+          cartCount={cartDetails.count}
+          onClose={() => setDashboardOpen(false)}
+          onLogout={handleAdminLogout}
+          onUpsertTour={upsertTour}
+          onUpdateTourPrice={updateTourPrice}
+          onDeleteTour={deleteTour}
+          onUpdateSettings={updateSettings}
+          onExportPayload={exportBackupPayload}
+          onImportJson={importBackupJson}
+          onResetDefaults={resetToDefaults}
+        />
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 bg-[#0B1B2B] text-white border border-[#B38A4C] rounded-sm shadow-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 max-w-[92vw]"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#E2C28B] shrink-0" />
+          <span className="truncate">{toast}</span>
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AgencyApp />
+    </ErrorBoundary>
   );
 }

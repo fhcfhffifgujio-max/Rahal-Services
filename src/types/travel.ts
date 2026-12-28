@@ -65,6 +65,7 @@ export interface Trip {
 
 export interface Offer {
   id: string;
+  slug?: string;
   title: LocalizedText;
   subtitle: LocalizedText;
   description: LocalizedText;
@@ -77,13 +78,47 @@ export interface Offer {
 
 export interface ServiceItem {
   id: string;
+  slug: string;
   index: string;
   title: LocalizedText;
   description: LocalizedText;
+  details: LocalizedText;
   highlights: {
     ar: string[];
     en: string[];
   };
+  steps: {
+    ar: string[];
+    en: string[];
+  };
+}
+
+export interface DestinationInfo {
+  slug: string;
+  name: LocalizedText;
+  country: LocalizedText;
+  regionLabel: LocalizedText;
+  tagline: LocalizedText;
+  description: LocalizedText;
+  bestSeason: LocalizedText;
+  recommendedDuration: LocalizedText;
+  image: string;
+  categories: TripCategory[];
+  highlights: {
+    ar: string[];
+    en: string[];
+  };
+}
+
+export interface ContactMessage {
+  id: string;
+  createdAt: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  read: boolean;
 }
 
 export interface BookingRequest {
@@ -165,6 +200,7 @@ export interface RihalStoreState {
   trips: Trip[];
   offers: Offer[];
   bookings: BookingRequest[];
+  messages: ContactMessage[];
   accounts: UserAccount[];
   activeUserId: string | null;
   contact: ContactSettings;
